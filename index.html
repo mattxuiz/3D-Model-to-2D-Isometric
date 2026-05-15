@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Model → 2D Isometric Image</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(145deg, #0f0f14 0%, #1a1a24 50%, #12121a 100%);
+      min-height: 100vh;
+      color: #e2e2e8;
+      padding: 1.5rem;
+    }
+    h1 {
+      font-weight: 600;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 1.25rem;
+    }
+    .upload-zone {
+      border: 2px dashed #2d2d3a;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      background: rgba(255,255,255,0.02);
+      margin-bottom: 1.25rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: #4a4a5c; background: rgba(255,255,255,0.04); }
+    .upload-zone input[type="file"] { display: none; }
+    .upload-zone label {
+      cursor: pointer;
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: #2d2d3a;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .upload-zone label:hover { background: #3d3d4a; }
+    .upload-zone .hint { margin-top: 0.75rem; font-size: 0.8rem; color: #666; }
+    .viewer-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .viewer-row { grid-template-columns: 1fr; } }
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0a0a0e;
+      aspect-ratio: 1;
+      min-height: 320px;
+    }
+    .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+    .sidebar {
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:not(:disabled):hover { transform: translateY(-1px); }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #2563eb; }
+    .btn-secondary { background: #2d2d3a; color: #e2e2e8; }
+    .btn-secondary:hover:not(:disabled) { background: #3d3d4a; }
+    #status {
+      font-size: 0.85rem;
+      color: #888;
+      padding: 0.5rem 0;
+    }
+    #status.error { color: #f87171; }
+    #status.success { color: #4ade80; }
+    .screenshot-preview {
+      margin-top: 1rem;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0a0a0e;
+      max-width: 100%;
+    }
+    .screenshot-preview img { display: block; width: 100%; height: auto; }
+    .screenshot-preview:empty { display: none; }
+  </style>
+</head>
+<body>
+  <h1>STEP → Isometric Screenshot</h1>
+  <p class="sub">Upload a .step or .stp file to get an isometric view and download a 2D image.</p>
+
+  <div class="upload-zone" id="dropZone">
+    <input type="file" id="fileInput" accept=".step,.stp,.STEP,.STP">
+    <label for="fileInput">Choose STEP file</label>
+    <p class="hint">.step / .stp only · Drag and drop supported</p>
+  </div>
+
+  <div id="status"></div>
+
+  <div class="viewer-row">
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+    </div>
+    <div class="sidebar">
+      <button type="button" class="btn btn-primary" id="btnScreenshot" disabled>Take isometric screenshot</button>
+      <button type="button" class="btn btn-secondary" id="btnDownload" disabled>Download image</button>
+    </div>
+  </div>
+
+  <div class="screenshot-preview" id="preview"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
